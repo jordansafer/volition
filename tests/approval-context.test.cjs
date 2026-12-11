@@ -161,3 +161,20 @@ test('approval messaging failures keep the blocked page and show the existing er
   assert.equal(s.context.window.location.href, undefined);
   assert.equal(s.elements['chat-window'].children.at(-1).textContent, 'Error: Service worker unavailable');
 });
+
+test('Hebrew requests preserve original messages and approval decisions while refreshing the reply language', async () => {
+  const s = setup({ language: 'he' });
+  s.reply = 'אפשר להסביר מדוע הגישה נחוצה?';
+  await s.send('Save');
+  assert.match(s.requests[0].messages[0].content, /Write your conversational replies in Hebrew/);
+  assert.equal(s.requests[0].messages.at(-1).content, 'Save');
+  assert.equal(s.elements['chat-window'].children.at(-1).textContent, s.reply);
+  assert.equal(s.elements['chat-window'].children.at(-1).translate, false);
+  s.state.language = 'en';
+  s.reply = 'הבקשה אושרה.\nAPPROVED for 5 minutes';
+  await s.send('הסבר מקורי');
+  assert.doesNotMatch(s.requests[1].messages[0].content, /Write your conversational replies in Hebrew/);
+  assert.equal(s.requests[1].messages.at(-1).content, 'הסבר מקורי');
+  assert.equal(s.approvals.length, 1);
+  assert.equal(s.approvals[0].approval.approvedMs, 300000);
+});

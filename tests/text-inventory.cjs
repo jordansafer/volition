@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const acorn = require('./vendor/acorn.cjs');
-const files = ['blocked.html', 'options.html', 'stats.html', 'background.js', 'blocked.js', 'options.js', 'stats.js', 'model-config.js', 'daily-stats.js', 'timer.js'];
+const files = ['blocked.html', 'options.html', 'stats.html', 'background.js', 'blocked.js', 'options.js', 'stats.js', 'model-config.js', 'daily-stats.js', 'timer.js', 'i18n.js', 'translations.js'];
 function inventory(root) {
   const result = {};
   for (const file of files) {
@@ -17,7 +17,7 @@ function inventory(root) {
         if (!node || typeof node !== 'object') return;
         if (Array.isArray(node)) return node.forEach(n => visit(n, parents));
         const value = node.type === 'Literal' && typeof node.value === 'string' ? node.value : null;
-        const rendered = parents.some(p => p.type === 'AssignmentExpression' && /textContent|innerHTML|placeholder|\.title/.test(source.slice(p.left.start, p.left.end))
+        const rendered = file === 'translations.js' || parents.some(p => p.type === 'AssignmentExpression' && /textContent|innerHTML|placeholder|\.title/.test(source.slice(p.left.start, p.left.end))
           || p.type === 'CallExpression' && /^(alert|confirm|appendMessage)$/.test(source.slice(p.callee.start, p.callee.end))
           || p.type === 'NewExpression' && p.callee.name === 'Error'
           || p.type === 'Property' && ['label', 'desc'].includes(p.key.name)

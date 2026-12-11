@@ -17,6 +17,17 @@
     <!-- verbatim keep text -->
     <a href="stats.html" style="color: #0066cc; text-decoration: none; font-weight: 500;">📊 View Usage Statistics</a>
   </nav>
+  <div class="language-control">
+    <!-- verbatim keep text -->
+    <label for="language-select">Language</label>
+    <select id="language-select">
+      <!-- verbatim keep text -->
+      <option value="en" lang="en" translate="no">English</option>
+      <!-- verbatim keep text -->
+      <option value="he" lang="he" translate="no">עברית</option>
+    </select>
+    <span id="language-status" role="status"></span>
+  </div>
   
   <section class="card">
     <!-- verbatim keep text -->
@@ -185,6 +196,8 @@
       <small class="hint">Adjust the chat font size on the blocked page.</small>
     </div>
   </section>
+  <script src="translations.js"></script>
+  <script src="i18n.js"></script>
   <script src="model-config.js"></script>
   <script src="options.js"></script>
 </body>

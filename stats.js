@@ -84,7 +84,7 @@ function displayModelStats(stats) {
   container.innerHTML = sortedModels.map(([model, modelStats]) => `
     <div class="model-stat-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #e0e0e0; background: #f9f9f9; margin-bottom: 8px; border-radius: 4px;">
       <div>
-        <strong style="font-size: 16px;">${model}</strong>
+        <strong translate="no" dir="auto" style="font-size: 16px;">${escapeHtml(model)}</strong>
         <div style="color: #666; font-size: 12px; margin-top: 2px;">
           ${modelStats.chatCalls || 0} chat • ${modelStats.classificationCalls || 0} classification
         </div>
@@ -121,7 +121,7 @@ function displayRecentActivity(history) {
       <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid #f0f0f0;">
         <div>
           <span style="color: ${typeColor}; font-weight: bold; text-transform: uppercase; font-size: 11px;">${activity.type}</span>
-          <span style="margin-left: 8px; color: #333;">${activity.model}</span>
+          <span translate="no" dir="auto" style="margin-left: 8px; color: #333;">${escapeHtml(activity.model)}</span>
         </div>
         <div style="text-align: right; color: #666; font-size: 12px;">
           <div>${activity.tokens ? `${activity.tokens} tokens` : ''}</div>
@@ -158,12 +158,12 @@ function displayApprovals(approvals) {
     // verbatim keep text
     return `
       <tr>
-        <td title="${a.domain || ''}"><a href="${url}" target="_blank" style="color:#0066cc; text-decoration:none;">${a.domain || url}</a></td>
+        <td translate="no" dir="auto" title="${escapeHtml(a.domain || '')}"><a href="${escapeHtml(url)}" target="_blank" style="color:#0066cc; text-decoration:none;">${escapeHtml(a.domain || url)}</a></td>
         <td>${duration}</td>
         <td>${when}</td>
-        <td>${model}</td>
+        <td translate="no" dir="auto">${escapeHtml(model)}</td>
         <td style="text-align:center;">${hadImage}</td>
-        <td>${escapeHtml(desc)}</td>
+        <td translate="no" dir="auto">${escapeHtml(desc)}</td>
       </tr>
     `;
   // verbatim keep text
@@ -198,7 +198,7 @@ function escapeHtml(s) {
 
 async function resetStats() {
   // verbatim keep text
-  const confirmed = confirm("Reset daily statistics and API usage history? Approval history, settings and keys will be kept. This cannot be undone.");
+  const confirmed = confirm(VolitionI18n.t("Reset daily statistics and API usage history? Approval history, settings and keys will be kept. This cannot be undone."));
   
   if (confirmed) {
     // verbatim keep text
@@ -215,7 +215,8 @@ async function resetStats() {
     // Show confirmation
     // verbatim keep text
     const resetBtn = $("reset-stats");
-    const originalText = resetBtn.textContent;
+    // verbatim keep text
+    const originalText = "Reset Usage Stats";
     // verbatim keep text
     resetBtn.textContent = "Stats Reset!";
     // verbatim keep text

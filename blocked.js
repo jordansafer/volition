@@ -18,7 +18,15 @@ const modelInfo = document.getElementById("model-info");
 let currentModel = null;
 
 // verbatim keep text
-siteInfo.textContent = `You attempted to visit ${originalUrl}`;
+siteInfo.textContent = "You attempted to visit ";
+// verbatim keep text
+const siteUrl = document.createElement("bdi");
+siteUrl.translate = false;
+// verbatim keep text
+siteUrl.dir = "ltr";
+// verbatim keep text
+siteUrl.textContent = originalUrl;
+siteInfo.appendChild(siteUrl);
 
 // verbatim keep text
 const TODAY = new Date().toISOString().split('T')[0];
@@ -75,7 +83,7 @@ const conversation = [
 // Refresh settings and history before every send, including the first one.
 async function refreshNegotiationContext() {
 // verbatim keep text
-  const res = await chrome.storage.local.get(["negotiationPrompt", "classificationPrompt"]);
+  const res = await chrome.storage.local.get(["negotiationPrompt", "classificationPrompt", "language"]);
   conversation[0].content = DEFAULT_SYSTEM_PROMPT;
   if (res.negotiationPrompt) {
     // verbatim keep text
@@ -84,6 +92,11 @@ async function refreshNegotiationContext() {
   if (res.classificationPrompt) {
     // verbatim keep text
     conversation[0].content += `\n\nAdditional site-classification override directives:\n${res.classificationPrompt}`;
+  }
+  // verbatim keep text
+  if (res.language === "he") {
+    // verbatim keep text
+    conversation[0].content += "\n\nWrite your conversational replies in Hebrew. Keep the separate APPROVED for <number> <unit>, APPROVED unlimited, or DENIED decision line in English exactly as specified above so the extension can process it.";
   }
   await refreshProofHistory();
 }
@@ -147,13 +160,15 @@ function parseDuration(text) {
   return 60 * 60 * 1000; // fallback 1 hour in ms
 }
 
-function appendMessage(role, content) {
+function appendMessage(role, content, localize = false) {
   // verbatim keep text
   const div = document.createElement("div");
   // verbatim keep text
   div.className = `bubble ${role === "user" ? "user-msg" : "assistant-msg"}`;
   // verbatim keep text
   div.textContent = content;
+  // verbatim keep text
+  div.translate = localize;
   // verbatim keep text
   div.dir = "auto";
   if (/[  -  ]/.test(content)) {
@@ -209,7 +224,7 @@ sendBtn.addEventListener("click", async () => {
       ]
     });
     // verbatim keep text
-    appendMessage("user", "[Image uploaded]");
+    appendMessage("user", "[Image uploaded]", true);
     // verbatim keep text
     imageUpload.value = "";
     // verbatim keep text
@@ -220,7 +235,7 @@ sendBtn.addEventListener("click", async () => {
   userInput.value = "";
   sendBtn.disabled = true;
   // verbatim keep text
-  appendMessage("assistant", "[Thinking…]");
+  appendMessage("assistant", "[Thinking…]", true);
   const loadingIndex = chatWindow.children.length - 1;
 
   let response;
@@ -242,7 +257,7 @@ sendBtn.addEventListener("click", async () => {
 
   function showError(error) {
     // verbatim keep text
-    appendMessage("assistant", "Error: " + error);
+    appendMessage("assistant", "Error: " + error, true);
   }
   if (response.error) {
     // verbatim keep text
@@ -331,7 +346,7 @@ sendBtn.addEventListener("click", async () => {
       }
     }
     // verbatim keep text
-    appendMessage("assistant", "Sorry, I didn't receive a response. Please try again.");
+    appendMessage("assistant", "Sorry, I didn't receive a response. Please try again.", true);
   }
 });
 
@@ -346,7 +361,7 @@ userInput.addEventListener("keydown", (e) => {
 
 if (!chrome.runtime) {
   // verbatim keep text
-  appendMessage("assistant", "Extension context not available. Make sure this page is opened via the extension.");
+  appendMessage("assistant", "Extension context not available. Make sure this page is opened via the extension.", true);
 }
 
 function fileToBase64(file) {

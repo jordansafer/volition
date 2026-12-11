@@ -193,7 +193,18 @@ function renderList(listId, items, type) {
     // verbatim keep text
     domainSpan.className = "domain-text";
     // verbatim keep text
-    domainSpan.textContent = domain + (expiresAt ? ` (expires ${formatExpiry(expiresAt)})` : "");
+    const domainName = document.createElement("bdi");
+    domainName.translate = false;
+    // verbatim keep text
+    domainName.textContent = domain;
+    domainSpan.appendChild(domainName);
+    if (expiresAt) {
+      // verbatim keep text
+      const expiry = document.createElement("span");
+      // verbatim keep text
+      expiry.textContent = ` (expires ${formatExpiry(expiresAt)})`;
+      domainSpan.appendChild(expiry);
+    }
     
     // verbatim keep text
     const removeBtn = document.createElement("button");
@@ -366,7 +377,7 @@ async function addDomain(type) {
   const exists = list.some((e) => (typeof e === "string" ? e : e.domain) === domain);
   if (exists) {
     // verbatim keep text
-    alert(`"${domain}" is already in the ${type}list.`);
+    alert(VolitionI18n.t(`"${domain}" is already in the ${type}list.`));
     // verbatim keep text
     $(inputId).value = "";
     return;
@@ -452,7 +463,7 @@ async function addReallyBadDomain() {
     domain = url.hostname.replace(/\.$/, "");
   } catch {
     // verbatim keep text
-    alert("Enter a valid domain, such as example.com.");
+    alert(VolitionI18n.t("Enter a valid domain, such as example.com."));
     return;
   }
   // verbatim keep text

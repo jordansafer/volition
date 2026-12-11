@@ -32,3 +32,19 @@ li:hover { background: #f0f5ff; }
 .stat-number { color: #356bdd; }
 .stats-table th { background: #eaf0fb; color: #2c446d; }
 @media (max-width: 640px) { body { padding: 16px 14px 28px; } .container { margin: 0 auto; padding: 24px 18px; } .container h1 { font-size: 27px; } .sub { font-size: 14px; } .card { padding: 20px 18px; } .chat-window { height: 245px; padding: 12px; } .input-row { flex-wrap: wrap; } ul { min-width: 0; width: 100%; } .list-search { width: 100%; } }
+
+.language-control { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+html[lang="he"] body { letter-spacing: normal; }
+html[dir="rtl"] .stats-table th, html[dir="rtl"] .stats-table td { text-align: right; }
+html[dir="rtl"] .chat-window { text-align: start; }
+html[dir="rtl"] .user-msg { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] .assistant-msg { align-self: flex-start; }
+html[dir="rtl"] .remove-btn { margin-left: 0; margin-right: 8px; }
+html[dir="rtl"] .container .file-btn { margin-right: 0; margin-left: 8px; }
+html[dir="rtl"] .tooltip { left: auto; right: 0; text-align: start; }
+html[dir="rtl"] .tooltip::after { left: auto; right: 12px; }
+.domain-text, #api-key, #custom-endpoint, #custom-text-model, #custom-vision-model,
+#new-block-domain, #new-allow-domain, #new-bad-domain { direction: ltr; unicode-bidi: isolate; }
+#neg-prompt, #class-prompt { unicode-bidi: plaintext; text-align: start; }
+#text-model-select, #vision-model-select { direction: ltr; }
+#daily-chart svg { direction: ltr; }

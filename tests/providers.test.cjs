@@ -10,7 +10,9 @@ function setup(initial = {}, file = 'background.js') {
   const elements = {};
   function element() {
     return {
-      value: '', style: {}, textContent: '', handlers: {}, children: [], attributes: {},
+      value: '', style: {}, handlers: {}, children: [], attributes: {},
+      set textContent(value) { this.children = []; this.text = value; },
+      get textContent() { return this.children.length ? this.children.map(child => child.textContent).join('') : this.text || ''; },
       set innerHTML(value) { this.children = []; this.html = value; },
       get innerHTML() { return this.html || ''; },
       appendChild(child) { this.children.push(child); },
@@ -481,4 +483,23 @@ test('old countdowns preserve renewed grants, permanent allows, and unrelated ac
   const before = structuredClone(s.state.allowlist);
   await new Promise(resolve => s.message({ type: 'expire_allow', domain: 'accounts.spotify.com' }, {}, resolve));
   assert.deepEqual(s.state.allowlist, before);
+});
+
+test('injected countdown follows saved and changed language without changing its expiry', async () => {
+  const s = setup({ language: 'he' });
+  const end = Date.now() + 30 * 60000;
+  await s.context.injectTimer(1, end);
+  let overlay, storageChanged;
+  s.context.window = {};
+  s.context.document.body = { appendChild(node) { overlay = node; } };
+  s.context.chrome.storage.onChanged = { addListener(fn) { storageChanged = fn; } };
+  const injected = s.timers[0];
+  assert.equal(injected.args[0], end);
+  injected.func(...injected.args);
+  assert.match(overlay.textContent, /^\d+ דק׳$/);
+  assert.equal(overlay.dir, 'rtl');
+  storageChanged({ language: { newValue: 'en' } }, 'local');
+  assert.match(overlay.textContent, /^\d+m$/);
+  assert.equal(overlay.dir, 'ltr');
+  assert.equal(injected.args[0], end);
 });

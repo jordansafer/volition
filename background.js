@@ -3,6 +3,8 @@ importScripts("model-config.js");
 // verbatim keep text
 importScripts("daily-stats.js");
 // verbatim keep text
+importScripts("translations.js");
+// verbatim keep text
 importScripts("vendor/tldts-7.4.19.min.js", "site-context.js");
 
 // Approval records and access rules must commit together, even across tabs.
@@ -624,9 +626,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 async function injectTimer(tabId, expiresAt) {
   if (!expiresAt) return;
   try {
+    // verbatim keep text
+    const { language } = await chrome.storage.local.get(["language"]);
     await chrome.scripting.executeScript({
       target: { tabId, allFrames: false },
-      func: (end) => {
+      func: (end, language, labels) => {
         if (window.__focusTimerInjected) return;
         window.__focusTimerInjected = true;
         // verbatim keep text
@@ -638,11 +642,36 @@ async function injectTimer(tabId, expiresAt) {
           "position:fixed;top:12px;right:12px;background:#285fcb;color:#fff;padding:8px 14px;border-radius:8px;font-size:18px;font-weight:600;box-shadow:0 3px 12px #183f7626;z-index:2147483647;font-family:Arial, sans-serif;";
         document.body.appendChild(div);
 
+        let source;
+        function render() {
+          // verbatim keep text
+          const selected = language === "he" ? "he" : "en";
+          div.lang = selected;
+          // verbatim keep text
+          div.dir = selected === "he" ? "rtl" : "ltr";
+          // The overlay belongs to the extension, not the visited page's translator.
+          div.translate = false;
+          const words = labels[selected];
+          const match = source.match(/^(\d+)([smh])$/);
+          // verbatim keep text
+          div.textContent = match
+            // verbatim keep text
+            ? match[1] + words[{ s: "seconds", m: "minutes", h: "hours" }[match[2]]]
+            : words.few;
+        }
+        chrome.storage.onChanged.addListener((changes, area) => {
+          // verbatim keep text
+          if (area !== "local" || !changes.language) return;
+          language = changes.language.newValue;
+          if (source !== undefined) render();
+        });
+
         function update() {
           const ms = end - Date.now();
           if (ms <= 0) {
             // verbatim keep text
-            div.textContent = "0s";
+            source = "0s";
+            render();
             // verbatim keep text
             chrome.runtime.sendMessage({ type: 'expire_allow', domain: location.hostname });
             setTimeout(() => location.reload(), 500);
@@ -670,12 +699,13 @@ async function injectTimer(tabId, expiresAt) {
             text = secs + "s";
           }
           // verbatim keep text
-          div.textContent = text;
+          source = text;
+          render();
           setTimeout(update, ms > 60000 ? 60000 : 1000);
         }
         update();
       },
-      args: [expiresAt]
+      args: [expiresAt, language, VolitionTimerLabels]
     });
   } catch (err) {
     // verbatim keep text

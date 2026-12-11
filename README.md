@@ -47,6 +47,8 @@ For a Web Store installation, install using the link above, click the toolbar ic
 
 Search above each site list to filter domains without changing your blocking rules. The model menus retain previous choices labeled **legacy**, and **Other (custom)** accepts provider-specific model IDs. The current model catalog and compatibility notes are in [docs/models.md](./docs/models.md).
 
+Choose **English** or **עברית** in the **Language** selector near the top of Settings. The saved choice applies to open settings, negotiation and statistics pages, and to countdowns on allowed sites. Hebrew uses right-to-left layout and requests Hebrew conversational replies from the AI. Typed values, existing chat messages, model IDs and proof descriptions retain their original content. English is the default.
+
 ---
 
 ## 📦 Build for the Chrome Web Store
